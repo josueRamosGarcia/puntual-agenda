@@ -54,6 +54,7 @@ import com.puntual.agenda.appointments.ui.NewAppointmentButton
 import com.puntual.agenda.core.ui.components.MessageSnackbar
 import com.puntual.agenda.core.util.DateFormats
 import com.puntual.agenda.settings.ui.SettingsScreen
+import kotlinx.coroutines.withTimeoutOrNull
 import java.time.LocalDate
 import java.time.ZoneId
 
@@ -88,7 +89,14 @@ private fun MessageEffect(messages: MessagesViewModel, hostState: SnackbarHostSt
     val canUndo = message is UiMessage.MarkedDone || message is UiMessage.Postponed
     val undoLabel = if (canUndo) stringResource(R.string.action_undo) else null
     LaunchedEffect(message) {
-        val result = hostState.showSnackbar(text, undoLabel, duration = SnackbarDuration.Long)
+        val result = if (message is UiMessage.Saved) {
+            // "Cita guardada" no pide nada: se quita solo a los 2 segundos.
+            withTimeoutOrNull(2_000) {
+                hostState.showSnackbar(text, duration = SnackbarDuration.Indefinite)
+            }
+        } else {
+            hostState.showSnackbar(text, undoLabel, duration = SnackbarDuration.Long)
+        }
         if (result == SnackbarResult.ActionPerformed) messages.undo(message)
         messages.dismiss(message)
     }
