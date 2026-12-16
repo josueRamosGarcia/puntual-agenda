@@ -19,7 +19,86 @@
     <!-- Pantallas provisionales -->
     <string name="placeholder_message">Esta pantalla estará lista pronto.</string>
 
+    <!-- Acciones -->
+    <string name="action_back">Volver</string>
+    <string name="action_accept">Aceptar</string>
+    <string name="action_cancel">Cancelar</string>
+    <string name="action_undo">Deshacer</string>
+    <string name="action_new_appointment">Nueva cita</string>
+    <string name="action_view_appointment">Ver cita ›</string>
+    <string name="action_view_details">Ver detalles</string>
+    <string name="action_reopen">Volver a pendiente</string>
+    <string name="action_mark_done">Marcar como hecha</string>
+    <string name="action_postpone">Posponer</string>
+    <string name="action_edit">Editar</string>
+    <string name="action_delete">Eliminar</string>
+    <string name="action_save_appointment">Guardar cita</string>
+    <string name="action_change_date">Cambiar fecha</string>
+    <string name="action_change_time">Cambiar hora</string>
+
+    <!-- Listas -->
+    <string name="section_overdue">Vencidas</string>
+    <string name="section_today">Hoy, %1$s</string>
+    <string name="section_tomorrow">Mañana, %1$s</string>
+    <string name="label_overdue">Vencida</string>
+    <string name="empty_appointments">Aún no tienes citas. Toca «Nueva cita» para empezar.</string>
+    <string name="empty_done">Aquí verás las citas que marques como hechas.</string>
+
+    <!-- Formulario -->
+    <string name="field_clients">Cliente(s)</string>
+    <string name="field_clients_hint">Por ejemplo: Ana López y Juan Pérez</string>
+    <string name="field_date_value">Fecha: %1$s</string>
+    <string name="field_time_value">Hora: %1$s</string>
+    <string name="field_situation">Situación</string>
+    <string name="field_situation_hint">Opcional. Por ejemplo: Esperando documentos</string>
+    <string name="field_comments">Comentarios</string>
+    <string name="field_comments_hint">Opcional. Lo que quieras recordar.</string>
+    <string name="error_clients_empty">Escribe el nombre del cliente.</string>
+    <string name="error_start_missing">Elige la fecha y la hora.</string>
+    <string name="error_start_in_the_past">Esa fecha y hora ya pasaron. Elige otra.</string>
+    <string name="error_check_form">Revisa lo que está marcado en rojo.</string>
+    <string name="picker_date_title">Elige el día</string>
+    <string name="picker_time_title">Elige la hora</string>
+
+    <!-- Detalle -->
+    <string name="appointment_not_found">Esta cita ya no existe.</string>
+    <plurals name="postponed_times">
+        <item quantity="one">Has pospuesto esta cita %1$d vez.</item>
+        <item quantity="other">Has pospuesto esta cita %1$d veces.</item>
+    </plurals>
+    <string name="section_reminders">Avisos</string>
+    <string name="reminders_done">Esta cita está hecha. No tiene avisos.</string>
+    <string name="reminder_upcoming">%1$s — %2$s</string>
+    <string name="reminder_passed">Ya pasó: %1$s</string>
+    <string name="offset_24_hours">24 horas antes</string>
+    <string name="offset_12_hours">12 horas antes</string>
+    <string name="offset_3_hours">3 horas antes</string>
+    <string name="offset_1_hour">1 hora antes</string>
+    <string name="offset_10_minutes">10 minutos antes</string>
+
+    <!-- Posponer -->
+    <string name="postpone_title">¿Para cuándo la paso?</string>
+    <string name="postpone_tomorrow">Mañana, a la misma hora\n%1$s, %2$s</string>
+    <string name="postpone_next_day">Un día después, a la misma hora\n%1$s, %2$s</string>
+    <string name="postpone_week">En una semana, a la misma hora\n%1$s, %2$s</string>
+    <string name="postpone_other">Elegir otra fecha y hora</string>
+
+    <!-- Eliminar -->
+    <string name="delete_title">¿Eliminar esta cita?</string>
+    <string name="delete_message">Ya no podrás recuperarla.</string>
+    <string name="delete_confirm">Sí, eliminar</string>
+    <string name="delete_dismiss">No, conservar</string>
+
+    <!-- Mensajes breves -->
+    <string name="message_saved">Cita guardada</string>
+    <string name="message_deleted">Cita eliminada</string>
+    <string name="message_reopened">La cita volvió a pendientes</string>
+    <string name="message_marked_done">Cita marcada como hecha</string>
+    <string name="message_postponed">Cita pospuesta para el %1$s</string>
+
     <!-- Vistas previas de Android Studio (textos de ejemplo) -->
+    <string name="preview_client">Ana López</string>
+    <string name="preview_situation">Esperando documentos</string>
     <string name="preview_button_primary">Guardar cita</string>
     <string name="preview_button_secondary">Editar</string>
     <string name="preview_button_danger">Eliminar</string>
