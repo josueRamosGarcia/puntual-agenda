@@ -46,11 +46,10 @@
 
     <!-- Formulario -->
     <string name="field_clients">Cliente(s)</string>
-    <string name="field_clients_hint">Por ejemplo: Ana López y Juan Pérez</string>
     <string name="field_date_value">Fecha: %1$s</string>
     <string name="field_time_value">Hora: %1$s</string>
     <string name="field_situation">Situación</string>
-    <string name="field_situation_hint">Opcional. Por ejemplo: Esperando documentos</string>
+    <string name="field_situation_hint">Opcional</string>
     <string name="field_comments">Comentarios</string>
     <string name="field_comments_hint">Opcional. Lo que quieras recordar.</string>
     <string name="error_clients_empty">Escribe el nombre del cliente.</string>

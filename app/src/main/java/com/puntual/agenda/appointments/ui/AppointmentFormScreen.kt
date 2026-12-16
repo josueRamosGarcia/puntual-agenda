@@ -135,7 +135,6 @@ private fun AppointmentFormContent(
                 label = stringResource(R.string.field_clients),
                 value = state.clients,
                 onValueChange = onClientsChange,
-                hint = stringResource(R.string.field_clients_hint),
                 error = clientsError,
                 capitalization = KeyboardCapitalization.Words,
             )
@@ -200,7 +199,7 @@ private fun Field(
     label: String,
     value: String,
     onValueChange: (String) -> Unit,
-    hint: String,
+    hint: String? = null,
     error: String? = null,
     capitalization: KeyboardCapitalization = KeyboardCapitalization.Sentences,
     minLines: Int = 1,
@@ -220,7 +219,7 @@ private fun Field(
         )
         if (error != null) {
             ErrorText(error)
-        } else {
+        } else if (hint != null) {
             Text(
                 hint,
                 style = MaterialTheme.typography.bodyMedium,
