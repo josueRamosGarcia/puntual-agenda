@@ -1,3 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- General -->
     <string name="app_name">Puntual</string>
+
+    <!-- Pestañas de la barra inferior -->
+    <string name="tab_appointments">Citas</string>
+    <string name="tab_done">Hechas</string>
+    <string name="tab_settings">Ajustes</string>
+
+    <!-- Títulos de pantallas -->
+    <string name="title_appointments">Citas</string>
+    <string name="title_done">Hechas</string>
+    <string name="title_settings">Ajustes</string>
+    <string name="title_new_appointment">Nueva cita</string>
+    <string name="title_appointment_detail">Detalle de la cita</string>
+    <string name="title_edit_appointment">Editar cita</string>
+
+    <!-- Pantallas provisionales -->
+    <string name="placeholder_message">Esta pantalla estará lista pronto.</string>
+
+    <!-- Vistas previas de Android Studio (textos de ejemplo) -->
+    <string name="preview_button_primary">Guardar cita</string>
+    <string name="preview_button_secondary">Editar</string>
+    <string name="preview_button_danger">Eliminar</string>
+    <string name="preview_section">Hoy</string>
+    <string name="preview_empty">Aún no tienes citas. Toca «Nueva cita» para empezar.</string>
+    <string name="preview_dialog_title">¿Eliminar esta cita?</string>
+    <string name="preview_dialog_message">Ya no podrás recuperarla.</string>
+    <string name="preview_dialog_confirm">Sí, eliminar</string>
+    <string name="preview_dialog_dismiss">No, conservar</string>
 </resources>
