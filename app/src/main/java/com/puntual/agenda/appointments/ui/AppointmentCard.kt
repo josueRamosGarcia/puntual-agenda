@@ -3,6 +3,8 @@ package com.puntual.agenda.appointments.ui
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -63,12 +65,17 @@ internal fun SituationLabel(situation: String, modifier: Modifier = Modifier) {
     }
 }
 
-/** Datos principales de una cita dentro de una tarjeta. */
+/**
+ * Datos principales de una cita dentro de una tarjeta.
+ * @param trailing texto opcional a la derecha de los clientes (baja de renglón si no cabe).
+ */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun AppointmentSummary(
     appointment: Appointment,
     showDate: Boolean,
     overdue: Boolean = false,
+    trailing: String? = null,
 ) {
     if (overdue) OverdueLabel()
     if (showDate) {
@@ -79,7 +86,26 @@ internal fun AppointmentSummary(
         style = MaterialTheme.typography.headlineMedium,
         fontWeight = FontWeight.Bold,
     )
-    Text(appointment.clients, style = MaterialTheme.typography.titleLarge)
+    if (trailing == null) {
+        Text(appointment.clients, style = MaterialTheme.typography.titleLarge)
+    } else {
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            itemVerticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                appointment.clients,
+                style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier.padding(end = 12.dp),
+            )
+            Text(
+                trailing,
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary,
+            )
+        }
+    }
     if (appointment.situation.isNotBlank()) SituationLabel(appointment.situation)
 }
 
@@ -102,13 +128,12 @@ internal fun AppointmentCard(
         },
     ) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            AppointmentSummary(appointment, showDate = overdue, overdue = overdue)
-            // Pista visible de que la tarjeta se puede tocar.
-            Text(
-                stringResource(R.string.action_view_appointment),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.align(Alignment.End),
+            AppointmentSummary(
+                appointment,
+                showDate = overdue,
+                overdue = overdue,
+                // Pista visible de que la tarjeta se puede tocar.
+                trailing = stringResource(R.string.action_view_appointment),
             )
         }
     }
