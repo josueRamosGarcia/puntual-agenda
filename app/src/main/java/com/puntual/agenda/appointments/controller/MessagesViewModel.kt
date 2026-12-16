@@ -35,6 +35,13 @@ class MessagesViewModel(private val service: AppointmentService) : ViewModel() {
         _message.compareAndSet(message, null)
     }
 
+    /** "Volver a pendiente" desde la lista de hechas. */
+    fun reopen(id: Int) {
+        viewModelScope.launch {
+            if (service.reopen(id)) show(UiMessage.Reopened())
+        }
+    }
+
     fun undo(message: UiMessage) {
         viewModelScope.launch {
             when (message) {
