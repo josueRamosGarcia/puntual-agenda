@@ -2,6 +2,7 @@ package com.puntual.agenda.appointments.controller
 
 import androidx.lifecycle.SavedStateHandle
 import com.puntual.agenda.appointments.repository.FakeAppointmentRepository
+import com.puntual.agenda.appointments.repository.FlakyAppointmentRepository
 import com.puntual.agenda.appointments.service.AppointmentInput
 import com.puntual.agenda.appointments.service.AppointmentService
 import com.puntual.agenda.appointments.service.ClientsError
@@ -16,6 +17,7 @@ import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import java.time.LocalDate
@@ -97,5 +99,36 @@ class AppointmentFormViewModelTest {
         val handle = SavedStateHandle()
         viewModel(id = 1, handle = handle).onClientsChange("Luis y Ana")
         assertEquals("Luis y Ana", viewModel(id = 1, handle = handle).uiState.value.clients)
+    }
+
+    @Test
+    fun saveFailureShowsMessageAndAllowsTryingAgain() = runBlocking {
+        val flaky = FlakyAppointmentRepository()
+        val flakyService = AppointmentService(flaky, FakeReminderScheduler()) { now }
+        val vm = AppointmentFormViewModel(null, flakyService, SavedStateHandle(), { now }, { zone })
+        vm.onClientsChange("Ana")
+
+        flaky.failWrites = true
+        vm.save()
+        assertTrue(vm.uiState.value.saveFailed)
+        assertFalse(vm.uiState.value.saving)
+        assertEquals(null, vm.uiState.value.outcome)
+
+        // Al escribir de nuevo el aviso desaparece, y al reintentar se guarda.
+        vm.onSituationChange("Esperando")
+        assertFalse(vm.uiState.value.saveFailed)
+        flaky.failWrites = false
+        vm.save()
+        assertEquals(FormOutcome.SAVED, vm.uiState.value.outcome)
+    }
+
+    @Test
+    fun loadFailureIsReported() = runBlocking {
+        val flaky = FlakyAppointmentRepository()
+        val flakyService = AppointmentService(flaky, FakeReminderScheduler()) { now }
+        flaky.failReads = true
+        val vm = AppointmentFormViewModel(1, flakyService, SavedStateHandle(), { now }, { zone })
+        assertTrue(vm.uiState.value.loadFailed)
+        assertFalse(vm.uiState.value.loading)
     }
 }

@@ -16,14 +16,12 @@
     <string name="title_appointment_detail">Detalle de la cita</string>
     <string name="title_edit_appointment">Editar cita</string>
 
-    <!-- Pantallas provisionales -->
-    <string name="placeholder_message">Esta pantalla estará lista pronto.</string>
-
     <!-- Acciones -->
     <string name="action_back">Volver</string>
     <string name="action_accept">Aceptar</string>
     <string name="action_cancel">Cancelar</string>
     <string name="action_undo">Deshacer</string>
+    <string name="action_retry">Intentar de nuevo</string>
     <string name="action_new_appointment">Nueva cita</string>
     <string name="action_view_appointment">Ver cita ›</string>
     <string name="action_view_details">Ver detalles</string>
@@ -44,6 +42,20 @@
     <string name="empty_appointments">Aún no tienes citas. Toca «Nueva cita» para empezar.</string>
     <string name="empty_done">Aquí verás las citas que marques como hechas.</string>
 
+    <!-- Búsqueda en la lista de citas -->
+    <string name="search_label">Buscar cliente</string>
+    <string name="search_hint">Nombre del cliente o situación</string>
+    <string name="search_clear">Borrar búsqueda</string>
+    <string name="search_no_results">No encontré citas con «%1$s».</string>
+
+    <!-- Carga y errores -->
+    <string name="state_loading">Cargando…</string>
+    <string name="error_load_appointments">No pude cargar tus citas. Inténtalo de nuevo.</string>
+    <string name="error_load_appointment">No pude abrir esta cita. Inténtalo de nuevo.</string>
+    <string name="error_load_form">No pude abrir la cita. Vuelve atrás e inténtalo de nuevo.</string>
+    <string name="error_save_failed">No se pudo guardar la cita. Inténtalo de nuevo.</string>
+    <string name="message_failed">Algo no salió bien. Inténtalo de nuevo.</string>
+
     <!-- Formulario -->
     <string name="field_clients">Cliente(s)</string>
     <string name="field_date_value">Fecha: %1$s</string>
@@ -55,7 +67,7 @@
     <string name="error_clients_empty">Escribe el nombre del cliente.</string>
     <string name="error_start_missing">Elige la fecha y la hora.</string>
     <string name="error_start_in_the_past">Esa fecha y hora ya pasaron. Elige otra.</string>
-    <string name="error_check_form">Revisa lo que está marcado en rojo.</string>
+    <string name="error_check_form">Hay datos por corregir. Revisa los mensajes junto a cada campo.</string>
     <string name="picker_date_title">Elige el día</string>
     <string name="picker_time_title">Elige la hora</string>
 
@@ -116,8 +128,7 @@
     <string name="notifications_explain_message">Para avisarte antes de cada cita necesito permiso para enviar notificaciones.</string>
     <string name="notifications_explain_confirm">Continuar</string>
     <string name="notifications_explain_dismiss">Ahora no</string>
-    <string name="notifications_off_banner">Las notificaciones están apagadas. Toca aquí para activarlas</string>
-    <string name="notifications_off_banner_action">Activar notificaciones</string>
+    <string name="notifications_off_banner">Las notificaciones están apagadas. Toca aquí para activarlas.</string>
 
     <!-- Ajustes -->
     <string name="settings_status_on">Activadas</string>

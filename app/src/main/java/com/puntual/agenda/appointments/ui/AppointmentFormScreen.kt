@@ -39,6 +39,7 @@ import com.puntual.agenda.appointments.service.StartError
 import com.puntual.agenda.appointments.service.ValidationErrors
 import com.puntual.agenda.core.ui.components.BigButton
 import com.puntual.agenda.core.ui.components.BigButtonStyle
+import com.puntual.agenda.core.ui.components.LoadingState
 import com.puntual.agenda.core.ui.components.ScreenHeader
 import com.puntual.agenda.core.ui.theme.PuntualTheme
 import com.puntual.agenda.core.util.DateFormats
@@ -120,7 +121,19 @@ private fun AppointmentFormContent(
             stringResource(if (state.isEditing) R.string.title_edit_appointment else R.string.title_new_appointment),
             onBack = onBack,
         )
-        if (state.loading) return@Column
+        if (state.loading) {
+            LoadingState()
+            return@Column
+        }
+        if (state.loadFailed) {
+            Text(
+                stringResource(R.string.error_load_form),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.padding(16.dp),
+            )
+            return@Column
+        }
 
         Column(
             modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
@@ -182,6 +195,7 @@ private fun AppointmentFormContent(
 
             // Se repite junto al botón: el campo con el error puede quedar fuera de la vista.
             if (!state.errors.isValid) ErrorText(stringResource(R.string.error_check_form))
+            if (state.saveFailed) ErrorText(stringResource(R.string.error_save_failed))
 
             BigButton(
                 text = stringResource(R.string.action_save_appointment),

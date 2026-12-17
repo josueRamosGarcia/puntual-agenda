@@ -111,4 +111,11 @@ class SettingsViewModelTest {
         vm.refresh()
         assertEquals(TestResult.SHOWN, vm.uiState.value.testResult)
     }
+
+    @Test
+    fun aFailingTestNotificationIsReportedAsBlocked() {
+        val vm = SettingsViewModel(permissions) { error("fallo del sistema") }
+        vm.sendTest()
+        assertEquals(TestResult.BLOCKED, vm.uiState.value.testResult)
+    }
 }

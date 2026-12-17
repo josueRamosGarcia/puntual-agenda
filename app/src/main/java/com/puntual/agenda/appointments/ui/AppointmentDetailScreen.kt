@@ -47,6 +47,8 @@ import com.puntual.agenda.core.ui.components.BigButton
 import com.puntual.agenda.core.ui.components.BigButtonStyle
 import com.puntual.agenda.core.ui.components.ConfirmDialog
 import com.puntual.agenda.core.ui.components.ScreenHeader
+import com.puntual.agenda.core.ui.components.ErrorState
+import com.puntual.agenda.core.ui.components.LoadingState
 import com.puntual.agenda.core.ui.components.SectionHeader
 import com.puntual.agenda.core.ui.theme.PuntualTheme
 import com.puntual.agenda.core.util.DateFormats
@@ -86,6 +88,7 @@ fun AppointmentDetailScreen(
         onPostpone = { dialog = DetailDialog.POSTPONE },
         onEdit = onEdit,
         onDelete = { dialog = DetailDialog.DELETE },
+        onRetry = viewModel::retry,
     )
 
     val content = state as? DetailUiState.Content ?: return
@@ -144,6 +147,7 @@ private fun AppointmentDetailContent(
     onPostpone: () -> Unit,
     onEdit: () -> Unit,
     onDelete: () -> Unit,
+    onRetry: () -> Unit = {},
 ) {
     Column(
         Modifier
@@ -152,7 +156,8 @@ private fun AppointmentDetailContent(
     ) {
         ScreenHeader(stringResource(R.string.title_appointment_detail), onBack = onBack)
         when (state) {
-            DetailUiState.Loading -> Unit
+            DetailUiState.Loading -> LoadingState()
+            DetailUiState.Error -> ErrorState(stringResource(R.string.error_load_appointment), onRetry)
             DetailUiState.NotFound -> Text(
                 stringResource(R.string.appointment_not_found),
                 style = MaterialTheme.typography.bodyLarge,

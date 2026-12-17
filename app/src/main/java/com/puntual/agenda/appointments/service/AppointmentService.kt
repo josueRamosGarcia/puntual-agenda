@@ -3,6 +3,7 @@ package com.puntual.agenda.appointments.service
 import com.puntual.agenda.appointments.entity.Appointment
 import com.puntual.agenda.appointments.entity.AppointmentStatus
 import com.puntual.agenda.appointments.repository.AppointmentRepository
+import com.puntual.agenda.core.util.safely
 import com.puntual.agenda.reminders.service.ReminderScheduler
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.sync.Mutex
@@ -144,7 +145,7 @@ class AppointmentService(
 
     suspend fun delete(id: Int): Unit = mutex.withLock {
         repository.deleteById(id)
-        scheduler.cancel(id)
+        safely { scheduler.cancel(id) }
     }
 
     suspend fun rescheduleAllReminders(): Unit = mutex.withLock {
@@ -156,11 +157,17 @@ class AppointmentService(
         syncReminders(appointment)
     }
 
-    /** Una cita pendiente tiene avisos; una hecha, no. */
+    /**
+     * Una cita pendiente tiene avisos; una hecha, no.
+     * Si el sistema falla al programar, la cita ya quedó guardada: no se muestra un error
+     * y los avisos se vuelven a programar al abrir la app ([rescheduleAllReminders]).
+     */
     private fun syncReminders(appointment: Appointment) {
-        when (appointment.status) {
-            AppointmentStatus.PENDING -> scheduler.schedule(appointment.toReminderTarget())
-            AppointmentStatus.DONE -> scheduler.cancel(appointment.id)
+        safely {
+            when (appointment.status) {
+                AppointmentStatus.PENDING -> scheduler.schedule(appointment.toReminderTarget())
+                AppointmentStatus.DONE -> scheduler.cancel(appointment.id)
+            }
         }
     }
 }
