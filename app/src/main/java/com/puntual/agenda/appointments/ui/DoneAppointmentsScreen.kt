@@ -31,6 +31,8 @@ import com.puntual.agenda.appointments.entity.AppointmentStatus
 import com.puntual.agenda.core.ui.components.BigButton
 import com.puntual.agenda.core.ui.components.BigButtonStyle
 import com.puntual.agenda.core.ui.components.EmptyState
+import com.puntual.agenda.core.ui.components.ErrorState
+import com.puntual.agenda.core.ui.components.LoadingState
 import com.puntual.agenda.core.ui.components.ScreenHeader
 import com.puntual.agenda.core.ui.theme.PuntualTheme
 
@@ -41,7 +43,7 @@ fun DoneAppointmentsScreen(
     onReopen: (Int) -> Unit,
 ) {
     val state by viewModel.doneState.collectAsStateWithLifecycle()
-    DoneAppointmentsContent(state, onOpen, onReopen)
+    DoneAppointmentsContent(state, onOpen, onReopen, onRetry = viewModel::retry)
 }
 
 @Composable
@@ -49,11 +51,13 @@ private fun DoneAppointmentsContent(
     state: DoneListUiState,
     onOpen: (Int) -> Unit,
     onReopen: (Int) -> Unit,
+    onRetry: () -> Unit = {},
 ) {
     Column(Modifier.fillMaxSize()) {
         ScreenHeader(stringResource(R.string.title_done))
         when {
-            state.loading -> Unit
+            state.loading -> LoadingState()
+            state.error -> ErrorState(stringResource(R.string.error_load_appointments), onRetry)
             state.appointments.isEmpty() -> EmptyState(
                 stringResource(R.string.empty_done),
                 Icons.Filled.CheckCircle,
