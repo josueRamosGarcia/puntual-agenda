@@ -34,10 +34,9 @@ class SettingsViewModel(
         _uiState.update { read(permissions.status(), it.testResult) }
     }
 
-    /** La persona tocó "Continuar" en la explicación: ya se puede lanzar el diálogo del sistema. */
+    /** La persona tocó "Continuar" en la explicación. Justo después la pantalla lanza el diálogo del sistema. */
     fun explanationAccepted() {
         permissions.markNotificationsExplained()
-        permissions.markNotificationPermissionAsked()
         refresh()
     }
 

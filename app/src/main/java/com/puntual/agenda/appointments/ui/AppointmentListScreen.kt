@@ -37,9 +37,14 @@ import com.puntual.agenda.core.util.DateFormats
 import java.time.LocalDate
 
 @Composable
-fun AppointmentListScreen(viewModel: AppointmentListViewModel, onOpen: (Int) -> Unit) {
+fun AppointmentListScreen(
+    viewModel: AppointmentListViewModel,
+    onOpen: (Int) -> Unit,
+    notificationsOff: Boolean,
+    onEnableNotifications: () -> Unit,
+) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    AppointmentListContent(state, onOpen)
+    AppointmentListContent(state, onOpen, notificationsOff, onEnableNotifications)
 }
 
 /** Botón "Nueva cita". Lo coloca la navegación, para que el Snackbar no lo tape. */
@@ -58,9 +63,17 @@ fun NewAppointmentButton(onClick: () -> Unit) {
 }
 
 @Composable
-private fun AppointmentListContent(state: AppointmentListUiState, onOpen: (Int) -> Unit) {
+private fun AppointmentListContent(
+    state: AppointmentListUiState,
+    onOpen: (Int) -> Unit,
+    notificationsOff: Boolean = false,
+    onEnableNotifications: () -> Unit = {},
+) {
     Column(Modifier.fillMaxSize()) {
         ScreenHeader(stringResource(R.string.title_appointments))
+        if (notificationsOff) {
+            NotificationsOffBanner(onEnableNotifications, Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+        }
         when {
             state.loading -> Unit
             state.grouped.isEmpty -> EmptyState(
@@ -127,6 +140,7 @@ private fun AppointmentListPreview() {
                 ),
             ),
             onOpen = {},
+            notificationsOff = true,
         )
     }
 }

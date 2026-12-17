@@ -59,12 +59,16 @@ class SettingsViewModelTest {
     }
 
     @Test
-    fun acceptingTheExplanationHidesItAndRemembersTheRequest() {
+    fun acceptingTheExplanationHidesItAndRequestingRemembersTheAsk() {
         val vm = viewModel()
         vm.explanationAccepted()
         assertFalse(vm.uiState.value.showNotificationExplanation)
         assertTrue(permissions.explained)
-        assertTrue(permissions.asked)
+        // Todavía no se lanzó el diálogo del sistema.
+        assertFalse(vm.uiState.value.status.notificationPermissionAsked)
+
+        vm.permissionRequested()
+        assertTrue(vm.uiState.value.status.notificationPermissionAsked)
     }
 
     @Test

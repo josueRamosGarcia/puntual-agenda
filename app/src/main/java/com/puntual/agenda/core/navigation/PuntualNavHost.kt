@@ -24,6 +24,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.ui.Modifier
@@ -53,7 +54,11 @@ import com.puntual.agenda.appointments.ui.DoneAppointmentsScreen
 import com.puntual.agenda.appointments.ui.NewAppointmentButton
 import com.puntual.agenda.core.ui.components.MessageSnackbar
 import com.puntual.agenda.core.util.DateFormats
+import com.puntual.agenda.settings.controller.SettingsViewModel
+import com.puntual.agenda.settings.controller.settingsViewModelFactory
+import com.puntual.agenda.settings.ui.NotificationExplanationDialog
 import com.puntual.agenda.settings.ui.SettingsScreen
+import com.puntual.agenda.settings.ui.rememberEnableNotifications
 import kotlinx.coroutines.withTimeoutOrNull
 import java.time.LocalDate
 import java.time.ZoneId
@@ -112,13 +117,20 @@ fun PuntualNavHost(
     val backStackEntry by navController.currentBackStackEntryAsState()
     val destination = backStackEntry?.destination
     val context = LocalContext.current
-    val factory = remember {
-        appointmentViewModelFactory((context.applicationContext as PuntualApp).container)
-    }
+    val container = (context.applicationContext as PuntualApp).container
+    val factory = remember { appointmentViewModelFactory(container) }
     // Vive con la Activity, por eso se crea aquí y no dentro de una pantalla.
     val messages: MessagesViewModel = viewModel(factory = factory)
     val snackbarHostState = remember { SnackbarHostState() }
     MessageEffect(messages, snackbarHostState)
+
+    // Estado de los permisos: lo comparten "Ajustes", el aviso de "Citas" y la explicación inicial.
+    val settings: SettingsViewModel = viewModel(factory = remember { settingsViewModelFactory(container) })
+    val settingsState by settings.uiState.collectAsStateWithLifecycle()
+    val enableNotifications = rememberEnableNotifications(settings)
+    // Al volver de los ajustes del teléfono se vuelve a leer qué quedó activado.
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { settings.refresh() }
+    NotificationExplanationDialog(settings, onContinue = enableNotifications)
 
     // Al tocar una notificación se abre el detalle de esa cita. Se espera a que la
     // navegación esté lista (backStackEntry != null) para no navegar demasiado pronto.
@@ -183,7 +195,12 @@ fun PuntualNavHost(
                 .consumeWindowInsets(innerPadding),
         ) {
             composable(Routes.APPOINTMENTS) { entry ->
-                AppointmentListScreen(viewModel(factory = factory), onOpen = { openDetail(entry, it) })
+                AppointmentListScreen(
+                    viewModel(factory = factory),
+                    onOpen = { openDetail(entry, it) },
+                    notificationsOff = !settingsState.status.notificationsEnabled,
+                    onEnableNotifications = enableNotifications,
+                )
             }
             composable(Routes.DONE) { entry ->
                 DoneAppointmentsScreen(
@@ -192,7 +209,7 @@ fun PuntualNavHost(
                     onReopen = messages::reopen,
                 )
             }
-            composable(Routes.SETTINGS) { SettingsScreen() }
+            composable(Routes.SETTINGS) { SettingsScreen(settings, enableNotifications) }
 
             // Al guardar se vuelve a la lista de la que se venía (Hechas o Citas).
             val onSaved: () -> Unit = {
