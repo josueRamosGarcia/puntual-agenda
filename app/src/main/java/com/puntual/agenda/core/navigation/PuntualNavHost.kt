@@ -24,6 +24,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.ui.Modifier
@@ -53,7 +54,11 @@ import com.puntual.agenda.appointments.ui.DoneAppointmentsScreen
 import com.puntual.agenda.appointments.ui.NewAppointmentButton
 import com.puntual.agenda.core.ui.components.MessageSnackbar
 import com.puntual.agenda.core.util.DateFormats
+import com.puntual.agenda.settings.controller.SettingsViewModel
+import com.puntual.agenda.settings.controller.settingsViewModelFactory
+import com.puntual.agenda.settings.ui.NotificationExplanationDialog
 import com.puntual.agenda.settings.ui.SettingsScreen
+import com.puntual.agenda.settings.ui.rememberEnableNotifications
 import kotlinx.coroutines.withTimeoutOrNull
 import java.time.LocalDate
 import java.time.ZoneId
@@ -72,6 +77,9 @@ private fun NavBackStackEntry.ifResumed(block: () -> Unit) {
     if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) block()
 }
 
+private const val SAVED_MESSAGE_MILLIS = 2_000L
+private const val UNDO_MESSAGE_MILLIS = 5_000L
+
 /** Muestra en el Snackbar el mensaje pendiente y atiende el botón "Deshacer". */
 @Composable
 private fun MessageEffect(messages: MessagesViewModel, hostState: SnackbarHostState) {
@@ -89,13 +97,11 @@ private fun MessageEffect(messages: MessagesViewModel, hostState: SnackbarHostSt
     val canUndo = message is UiMessage.MarkedDone || message is UiMessage.Postponed
     val undoLabel = if (canUndo) stringResource(R.string.action_undo) else null
     LaunchedEffect(message) {
-        val result = if (message is UiMessage.Saved) {
-            // "Cita guardada" no pide nada: se quita solo a los 2 segundos.
-            withTimeoutOrNull(2_000) {
-                hostState.showSnackbar(text, duration = SnackbarDuration.Indefinite)
-            }
-        } else {
-            hostState.showSnackbar(text, undoLabel, duration = SnackbarDuration.Long)
+        // "Cita guardada" no pide nada y se quita a los 2 segundos; los demás mensajes
+        // (con "Deshacer" o sin él) duran 5 segundos, en vez de los ~10 de SnackbarDuration.Long.
+        val seconds = if (message is UiMessage.Saved) SAVED_MESSAGE_MILLIS else UNDO_MESSAGE_MILLIS
+        val result = withTimeoutOrNull(seconds) {
+            hostState.showSnackbar(text, undoLabel, duration = SnackbarDuration.Indefinite)
         }
         if (result == SnackbarResult.ActionPerformed) messages.undo(message)
         messages.dismiss(message)
@@ -104,17 +110,41 @@ private fun MessageEffect(messages: MessagesViewModel, hostState: SnackbarHostSt
 
 /** Contiene todas las pantallas y la barra inferior con las 3 pestañas. */
 @Composable
-fun PuntualNavHost(navController: NavHostController = rememberNavController()) {
+fun PuntualNavHost(
+    appointmentToOpen: Int? = null,
+    onAppointmentOpened: () -> Unit = {},
+    navController: NavHostController = rememberNavController(),
+) {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val destination = backStackEntry?.destination
     val context = LocalContext.current
-    val factory = remember {
-        appointmentViewModelFactory((context.applicationContext as PuntualApp).container)
-    }
+    val container = (context.applicationContext as PuntualApp).container
+    val factory = remember { appointmentViewModelFactory(container) }
     // Vive con la Activity, por eso se crea aquí y no dentro de una pantalla.
     val messages: MessagesViewModel = viewModel(factory = factory)
     val snackbarHostState = remember { SnackbarHostState() }
     MessageEffect(messages, snackbarHostState)
+
+    // Estado de los permisos: lo comparten "Ajustes", el aviso de "Citas" y la explicación inicial.
+    val settings: SettingsViewModel = viewModel(factory = remember { settingsViewModelFactory(container) })
+    val settingsState by settings.uiState.collectAsStateWithLifecycle()
+    val enableNotifications = rememberEnableNotifications(settings)
+    // Al volver de los ajustes del teléfono se vuelve a leer qué quedó activado.
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { settings.refresh() }
+    NotificationExplanationDialog(settings, onContinue = enableNotifications)
+
+    // Al tocar una notificación se abre el detalle de esa cita. Se espera a que la
+    // navegación esté lista (backStackEntry != null) para no navegar demasiado pronto.
+    val navigationReady = backStackEntry != null
+    LaunchedEffect(appointmentToOpen, navigationReady) {
+        val id = appointmentToOpen
+        if (id == null || !navigationReady) return@LaunchedEffect
+        val current = navController.currentBackStackEntry
+        val alreadyThere = current?.destination?.route == Routes.APPOINTMENT_DETAIL &&
+            current.arguments?.getInt(Routes.ARG_ID) == id
+        if (!alreadyThere) navController.navigate(Routes.appointmentDetail(id))
+        onAppointmentOpened()
+    }
 
     fun openDetail(from: NavBackStackEntry, id: Int) =
         from.ifResumed { navController.navigate(Routes.appointmentDetail(id)) }
@@ -166,7 +196,12 @@ fun PuntualNavHost(navController: NavHostController = rememberNavController()) {
                 .consumeWindowInsets(innerPadding),
         ) {
             composable(Routes.APPOINTMENTS) { entry ->
-                AppointmentListScreen(viewModel(factory = factory), onOpen = { openDetail(entry, it) })
+                AppointmentListScreen(
+                    viewModel(factory = factory),
+                    onOpen = { openDetail(entry, it) },
+                    notificationsOff = !settingsState.status.notificationsEnabled,
+                    onEnableNotifications = enableNotifications,
+                )
             }
             composable(Routes.DONE) { entry ->
                 DoneAppointmentsScreen(
@@ -175,7 +210,7 @@ fun PuntualNavHost(navController: NavHostController = rememberNavController()) {
                     onReopen = messages::reopen,
                 )
             }
-            composable(Routes.SETTINGS) { SettingsScreen() }
+            composable(Routes.SETTINGS) { SettingsScreen(settings, enableNotifications) }
 
             // Al guardar se vuelve a la lista de la que se venía (Hechas o Citas).
             val onSaved: () -> Unit = {

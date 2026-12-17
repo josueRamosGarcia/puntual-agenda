@@ -1,0 +1,59 @@
+# Compila la app y deja el APK de prueba listo para descargar.
+name: Android
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+# Si subes cambios nuevos a la misma rama, se cancela la ejecución anterior.
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # El proyecto pide JDK 25 (ver gradle/gradle-daemon-jvm.properties).
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      # Acepta las licencias del SDK de Android para que Gradle pueda descargar lo que falte.
+      - name: Aceptar licencias del SDK
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+
+      # En git el archivo gradlew no trae permiso de ejecución (se creó en Windows).
+      - name: Dar permiso de ejecución a gradlew
+        run: chmod +x gradlew
+
+      # lintDebug se añade en la Fase 6, cuando el proyecto ya lo pase sin errores.
+      - name: Pruebas y compilación
+        run: ./gradlew testDebugUnitTest assembleDebug
+
+      - name: Subir el APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: puntual-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+
+      - name: Subir reportes si algo falló
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: reportes-de-fallos
+          path: |
+            app/build/reports/
+            app/build/test-results/
+          if-no-files-found: ignore

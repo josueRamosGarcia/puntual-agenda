@@ -95,6 +95,57 @@
     <string name="message_marked_done">Cita marcada como hecha</string>
     <string name="message_postponed">Cita pospuesta para el %1$s</string>
 
+    <!-- Notificaciones de avisos -->
+    <string name="channel_name">Recordatorios de citas</string>
+    <string name="channel_description">Avisos que te recuerdan tus citas antes de que empiecen.</string>
+    <string name="notification_title_24_hours">Cita en 24 horas</string>
+    <string name="notification_title_12_hours">Cita en 12 horas</string>
+    <string name="notification_title_3_hours">Cita en 3 horas</string>
+    <string name="notification_title_1_hour">Cita en 1 hora</string>
+    <string name="notification_title_10_minutes">Cita en 10 minutos</string>
+    <string name="notification_when_today">hoy %1$s</string>
+    <string name="notification_when_tomorrow">mañana %1$s</string>
+    <string name="notification_when_other">%1$s, %2$s</string>
+    <string name="notification_summary">%1$s · %2$s</string>
+    <string name="notification_situation">Situación: %1$s</string>
+    <string name="notification_test_title">Aviso de prueba</string>
+    <string name="notification_test_text">Así te avisará Puntual antes de cada cita.</string>
+
+    <!-- Permiso de notificaciones -->
+    <string name="notifications_explain_title">Avisos de tus citas</string>
+    <string name="notifications_explain_message">Para avisarte antes de cada cita necesito permiso para enviar notificaciones.</string>
+    <string name="notifications_explain_confirm">Continuar</string>
+    <string name="notifications_explain_dismiss">Ahora no</string>
+    <string name="notifications_off_banner">Las notificaciones están apagadas. Toca aquí para activarlas</string>
+    <string name="notifications_off_banner_action">Activar notificaciones</string>
+
+    <!-- Ajustes -->
+    <string name="settings_status_on">Activadas</string>
+    <string name="settings_status_off">Apagadas</string>
+    <string name="settings_action_enable">Activar</string>
+    <string name="settings_notifications_title">Notificaciones</string>
+    <string name="settings_notifications_on">Puntual puede avisarte antes de cada cita.</string>
+    <string name="settings_notifications_off">Sin esto, Puntual no puede avisarte. Toca «Activar».</string>
+    <string name="settings_exact_title">Avisos puntuales</string>
+    <string name="settings_exact_status_on">Activados</string>
+    <string name="settings_exact_status_off">Aproximados</string>
+    <string name="settings_exact_on">Los avisos llegan a la hora exacta.</string>
+    <string name="settings_exact_off">Sin esto, los avisos pueden llegar con unos minutos de retraso. Toca «Activar».</string>
+    <string name="settings_battery_title">Ahorro de batería</string>
+    <string name="settings_battery_status_on">Sin restricciones</string>
+    <string name="settings_battery_status_off">Con ahorro de batería</string>
+    <string name="settings_battery_help">En algunos teléfonos conviene permitir que Puntual funcione sin restricciones de batería.</string>
+    <string name="settings_battery_action">Abrir ajustes de batería</string>
+    <string name="settings_closed_title">Avisos con la app cerrada</string>
+    <string name="settings_closed_help">En algunos teléfonos (Xiaomi, POCO, Redmi), al quitar Puntual de las aplicaciones recientes se borran los avisos. Para evitarlo:\n1. Toca «Abrir ajustes de Puntual».\n2. Activa «Inicio automático».\n3. En «Ahorro de batería» elige «Sin restricciones».\n4. En las aplicaciones recientes, bloquea Puntual con el candado.</string>
+    <string name="settings_closed_action">Abrir ajustes de Puntual</string>
+    <string name="settings_test_title">Probar avisos</string>
+    <string name="settings_test_help">Muestra un aviso ahora mismo para que compruebes el sonido y que se vea bien.</string>
+    <string name="settings_test_action">Probar notificación ahora</string>
+    <string name="settings_test_shown">Listo. Deberías ver el aviso y oír el sonido.</string>
+    <string name="settings_test_blocked">No se pudo mostrar. Activa primero las notificaciones.</string>
+    <string name="settings_version">Versión %1$s</string>
+
     <!-- Vistas previas de Android Studio (textos de ejemplo) -->
     <string name="preview_client">Ana López</string>
     <string name="preview_situation">Esperando documentos</string>
