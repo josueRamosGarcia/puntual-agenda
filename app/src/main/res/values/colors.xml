@@ -2,4 +2,7 @@
 <resources>
     <!-- Mismo azul profundo de la paleta de la app, para el color de las notificaciones. -->
     <color name="notification_accent">#1F4E79</color>
+
+    <!-- Fondo del icono de la app: el azul profundo de la paleta. -->
+    <color name="ic_launcher_background">#1F4E79</color>
 </resources>

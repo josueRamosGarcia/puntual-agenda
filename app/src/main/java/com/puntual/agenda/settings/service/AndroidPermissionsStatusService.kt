@@ -5,6 +5,7 @@ import android.content.Context
 import android.os.Build
 import android.os.PowerManager
 import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.edit
 import com.puntual.agenda.reminders.service.ReminderNotifier
 
 /** Implementación real: pregunta al sistema Android y guarda dos banderas en SharedPreferences. */
@@ -23,11 +24,11 @@ class AndroidPermissionsStatusService(private val context: Context) : Permission
     )
 
     override fun markNotificationsExplained() {
-        prefs.edit().putBoolean(KEY_EXPLAINED, true).apply()
+        prefs.edit { putBoolean(KEY_EXPLAINED, true) }
     }
 
     override fun markNotificationPermissionAsked() {
-        prefs.edit().putBoolean(KEY_ASKED, true).apply()
+        prefs.edit { putBoolean(KEY_ASKED, true) }
     }
 
     /** Permiso concedido y notificaciones de la app encendidas, y el canal de avisos no apagado. */

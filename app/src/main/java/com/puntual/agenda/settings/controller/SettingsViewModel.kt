@@ -1,6 +1,7 @@
 package com.puntual.agenda.settings.controller
 
 import androidx.lifecycle.ViewModel
+import com.puntual.agenda.core.util.safely
 import com.puntual.agenda.settings.service.PermissionsStatus
 import com.puntual.agenda.settings.service.PermissionsStatusService
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -53,7 +54,8 @@ class SettingsViewModel(
     }
 
     fun sendTest() {
-        val result = if (sendTestNotification()) TestResult.SHOWN else TestResult.BLOCKED
+        val shown = safely { sendTestNotification() }.getOrDefault(false)
+        val result = if (shown) TestResult.SHOWN else TestResult.BLOCKED
         _uiState.update { it.copy(testResult = result) }
     }
 

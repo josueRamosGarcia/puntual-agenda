@@ -8,11 +8,17 @@ import com.puntual.agenda.appointments.service.AppointmentService
 import com.puntual.agenda.appointments.service.PostponeResult
 import com.puntual.agenda.reminders.entity.ReminderOffset
 import com.puntual.agenda.reminders.service.ReminderPlanner
+import com.puntual.agenda.core.util.safely
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.ZoneId
@@ -27,6 +33,8 @@ data class ReminderRow(
 sealed interface DetailUiState {
     data object Loading : DetailUiState
     data object NotFound : DetailUiState
+    /** No se pudo leer la cita: la pantalla ofrece "Intentar de nuevo". */
+    data object Error : DetailUiState
     data class Content(
         val appointment: Appointment,
         val overdue: Boolean,
@@ -40,8 +48,11 @@ sealed interface DetailEvent {
     data object Reopened : DetailEvent
     data object Deleted : DetailEvent
     data class Postponed(val previousStartAtMillis: Long, val newStartAtMillis: Long) : DetailEvent
+    /** Una acción (hecha, posponer, eliminar…) no se pudo completar. */
+    data object Failed : DetailEvent
 }
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class AppointmentDetailViewModel(
     private val id: Int,
     private val service: AppointmentService,
@@ -50,13 +61,20 @@ class AppointmentDetailViewModel(
 ) : ViewModel() {
     private val deleting = MutableStateFlow(false)
 
+    // Cada cambio de este número vuelve a empezar a leer la cita ("Intentar de nuevo").
+    private val attempt = MutableStateFlow(0)
+
     val uiState: StateFlow<DetailUiState> =
-        combine(service.observe(id), ticker(now), deleting) { appointment, time, isDeleting ->
-            when {
-                appointment == null && isDeleting -> DetailUiState.Loading
-                appointment == null -> DetailUiState.NotFound
-                else -> content(appointment, time, zone())
+        attempt.flatMapLatest {
+            combine(service.observe(id), ticker(now), deleting) { appointment, time, isDeleting ->
+                when {
+                    appointment == null && isDeleting -> DetailUiState.Loading
+                    appointment == null -> DetailUiState.NotFound
+                    else -> content(appointment, time, zone())
+                }
             }
+                .onStart { emit(DetailUiState.Loading) }
+                .catch { emit(DetailUiState.Error) }
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DetailUiState.Loading)
 
     private val _event = MutableStateFlow<DetailEvent?>(null)
@@ -77,36 +95,53 @@ class AppointmentDetailViewModel(
         _postponeInThePast.value = false
     }
 
+    /** "Intentar de nuevo" después de un error al leer la cita. */
+    fun retry() {
+        attempt.update { it + 1 }
+    }
+
     fun markDone() {
         viewModelScope.launch {
-            if (service.markDone(id)) _event.value = DetailEvent.MarkedDone
+            safely { service.markDone(id) }
+                .onSuccess { if (it) _event.value = DetailEvent.MarkedDone }
+                .onFailure { _event.value = DetailEvent.Failed }
         }
     }
 
     fun reopen() {
         viewModelScope.launch {
-            if (service.reopen(id)) _event.value = DetailEvent.Reopened
+            safely { service.reopen(id) }
+                .onSuccess { if (it) _event.value = DetailEvent.Reopened }
+                .onFailure { _event.value = DetailEvent.Failed }
         }
     }
 
     fun postpone(newStartAtMillis: Long) {
         viewModelScope.launch {
-            when (val result = service.postpone(id, newStartAtMillis)) {
-                is PostponeResult.Success -> {
-                    _postponeInThePast.value = false
-                    _event.value = DetailEvent.Postponed(result.previousStartAtMillis, newStartAtMillis)
+            safely { service.postpone(id, newStartAtMillis) }
+                .onSuccess { result ->
+                    when (result) {
+                        is PostponeResult.Success -> {
+                            _postponeInThePast.value = false
+                            _event.value = DetailEvent.Postponed(result.previousStartAtMillis, newStartAtMillis)
+                        }
+                        PostponeResult.InThePast -> _postponeInThePast.value = true
+                        PostponeResult.NotFound -> Unit
+                    }
                 }
-                PostponeResult.InThePast -> _postponeInThePast.value = true
-                PostponeResult.NotFound -> Unit
-            }
+                .onFailure { _event.value = DetailEvent.Failed }
         }
     }
 
     fun delete() {
         deleting.value = true
         viewModelScope.launch {
-            service.delete(id)
-            _event.value = DetailEvent.Deleted
+            safely { service.delete(id) }
+                .onSuccess { _event.value = DetailEvent.Deleted }
+                .onFailure {
+                    deleting.value = false
+                    _event.value = DetailEvent.Failed
+                }
         }
     }
 

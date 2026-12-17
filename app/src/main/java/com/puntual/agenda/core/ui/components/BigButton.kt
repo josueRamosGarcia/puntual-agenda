@@ -66,13 +66,19 @@ fun BigButton(
             enabled = enabled,
             shape = shape,
             contentPadding = padding,
+            // Deshabilitado: gris claro con texto oscuro, que sigue leyéndose bien (Material lo deja casi invisible).
             colors = if (style == BigButtonStyle.DANGER) {
                 ButtonDefaults.buttonColors(
                     containerColor = MaterialTheme.colorScheme.error,
                     contentColor = MaterialTheme.colorScheme.onError,
+                    disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                    disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             } else {
-                ButtonDefaults.buttonColors()
+                ButtonDefaults.buttonColors(
+                    disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                    disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             },
         ) { content() }
     }

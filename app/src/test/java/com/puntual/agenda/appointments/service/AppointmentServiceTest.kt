@@ -195,4 +195,26 @@ class AppointmentServiceTest {
         assertNull(source.findById(id))
         assertTrue(source.allPending().isEmpty())
     }
+
+    /** Programador del sistema que siempre falla (por ejemplo, sin permiso para alarmas). */
+    private class BrokenScheduler : com.puntual.agenda.reminders.service.ReminderScheduler {
+        override fun schedule(target: com.puntual.agenda.reminders.entity.ReminderTarget) = error("sin alarmas")
+        override fun cancel(appointmentId: Int) = error("sin alarmas")
+        override fun rescheduleAll(targets: List<com.puntual.agenda.reminders.entity.ReminderTarget>) = error("sin alarmas")
+    }
+
+    @Test
+    fun aFailingSchedulerDoesNotHideASavedAppointment() = runTest {
+        val brokenService = AppointmentService(repository, BrokenScheduler()) { now }
+
+        val created = brokenService.create(AppointmentInput("Ana", 5_000_000L))
+        val id = (created as SaveResult.Success).id
+        assertEquals("Ana", repository.getById(id)?.clients)
+
+        assertTrue(brokenService.markDone(id))
+        assertEquals(AppointmentStatus.DONE, repository.getById(id)?.status)
+
+        brokenService.delete(id)
+        assertNull(repository.getById(id))
+    }
 }

@@ -1,5 +1,6 @@
 package com.puntual.agenda.appointments.ui
 
+import android.annotation.SuppressLint
 import android.content.ContextWrapper
 import android.content.res.Configuration
 import androidx.compose.foundation.layout.Arrangement
@@ -45,7 +46,11 @@ import java.util.Locale
 
 private const val MILLIS_PER_DAY = 86_400_000L
 
-/** Los selectores de Material usan el idioma del teléfono; aquí los forzamos a español. */
+/**
+ * Los selectores de Material usan el idioma del teléfono; aquí los forzamos a español.
+ * El aviso de lint no aplica: Puntual se instala como APK (no hay descarga de idiomas de Play).
+ */
+@SuppressLint("AppBundleLocaleChanges")
 @Composable
 private fun InSpanish(content: @Composable () -> Unit) {
     val context = LocalContext.current

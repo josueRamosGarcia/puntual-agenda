@@ -3,6 +3,7 @@ package com.puntual.agenda.appointments.controller
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.puntual.agenda.appointments.service.AppointmentService
+import com.puntual.agenda.core.util.safely
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -15,6 +16,8 @@ sealed class UiMessage {
     class Reopened : UiMessage()
     class MarkedDone(val id: Int) : UiMessage()
     class Postponed(val id: Int, val previousStartAtMillis: Long, val newStartAtMillis: Long) : UiMessage()
+    /** Algo no se pudo completar (por ejemplo, un fallo al leer o guardar). */
+    class Failed : UiMessage()
 }
 
 /**
@@ -38,18 +41,22 @@ class MessagesViewModel(private val service: AppointmentService) : ViewModel() {
     /** "Volver a pendiente" desde la lista de hechas. */
     fun reopen(id: Int) {
         viewModelScope.launch {
-            if (service.reopen(id)) show(UiMessage.Reopened())
+            safely { service.reopen(id) }
+                .onSuccess { if (it) show(UiMessage.Reopened()) }
+                .onFailure { show(UiMessage.Failed()) }
         }
     }
 
     fun undo(message: UiMessage) {
         viewModelScope.launch {
-            when (message) {
-                is UiMessage.MarkedDone -> service.reopen(message.id)
-                is UiMessage.Postponed ->
-                    service.undoPostpone(message.id, message.previousStartAtMillis, message.newStartAtMillis)
-                else -> Unit
-            }
+            safely {
+                when (message) {
+                    is UiMessage.MarkedDone -> service.reopen(message.id)
+                    is UiMessage.Postponed ->
+                        service.undoPostpone(message.id, message.previousStartAtMillis, message.newStartAtMillis)
+                    else -> Unit
+                }
+            }.onFailure { show(UiMessage.Failed()) }
         }
     }
 }

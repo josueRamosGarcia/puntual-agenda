@@ -8,6 +8,7 @@ import com.puntual.agenda.appointments.service.AppointmentService
 import com.puntual.agenda.appointments.service.SaveResult
 import com.puntual.agenda.appointments.service.ValidationErrors
 import com.puntual.agenda.core.util.DateFormats
+import com.puntual.agenda.core.util.safely
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -30,6 +31,10 @@ data class AppointmentFormUiState(
     val comments: String = "",
     val errors: ValidationErrors = ValidationErrors(),
     val saving: Boolean = false,
+    /** Falló el guardado (no es un error de los datos escritos). */
+    val saveFailed: Boolean = false,
+    /** No se pudo leer la cita que se quería editar. */
+    val loadFailed: Boolean = false,
     val outcome: FormOutcome? = null,
 )
 
@@ -70,7 +75,10 @@ class AppointmentFormViewModel(
 
     private fun load(id: Int) {
         viewModelScope.launch {
-            val appointment = service.observe(id).first()
+            val appointment = safely { service.observe(id).first() }.getOrElse {
+                _uiState.update { it.copy(loading = false, loadFailed = true) }
+                return@launch
+            }
             if (appointment == null) {
                 _uiState.update { it.copy(outcome = FormOutcome.NOT_FOUND) }
                 return@launch
@@ -107,10 +115,14 @@ class AppointmentFormViewModel(
         val state = _uiState.value
         // Ignora toques repetidos en "Guardar" para no crear la cita dos veces.
         if (state.loading || state.saving || state.outcome != null) return
-        _uiState.update { it.copy(saving = true) }
+        _uiState.update { it.copy(saving = true, saveFailed = false) }
         viewModelScope.launch {
             val input = AppointmentInput(state.clients, startAtMillis(state), state.situation, state.comments)
-            val result = if (id == null) service.create(input) else service.update(id, input)
+            val result = safely { if (id == null) service.create(input) else service.update(id, input) }
+                .getOrElse {
+                    _uiState.update { it.copy(saving = false, saveFailed = true) }
+                    return@launch
+                }
             _uiState.update {
                 when (result) {
                     is SaveResult.Success -> it.copy(outcome = FormOutcome.SAVED)
@@ -132,7 +144,8 @@ class AppointmentFormViewModel(
     }
 
     private fun change(transform: (AppointmentFormUiState) -> AppointmentFormUiState) {
-        _uiState.update(transform)
+        // Al escribir de nuevo, el aviso de "no se pudo guardar" ya no corresponde.
+        _uiState.update { transform(it).copy(saveFailed = false) }
         val state = _uiState.value
         savedState[KEY_CLIENTS] = state.clients
         savedState[KEY_DATE] = state.date.toEpochDay()

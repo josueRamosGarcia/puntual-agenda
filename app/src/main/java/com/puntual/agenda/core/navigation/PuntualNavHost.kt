@@ -88,6 +88,7 @@ private fun MessageEffect(messages: MessagesViewModel, hostState: SnackbarHostSt
         is UiMessage.Saved -> stringResource(R.string.message_saved)
         is UiMessage.Deleted -> stringResource(R.string.message_deleted)
         is UiMessage.Reopened -> stringResource(R.string.message_reopened)
+        is UiMessage.Failed -> stringResource(R.string.message_failed)
         is UiMessage.MarkedDone -> stringResource(R.string.message_marked_done)
         is UiMessage.Postponed -> {
             val date = DateFormats.toLocal(message.newStartAtMillis, ZoneId.systemDefault()).toLocalDate()
@@ -251,6 +252,7 @@ fun PuntualNavHost(
                                 close()
                             }
                             DetailEvent.Reopened -> messages.show(UiMessage.Reopened())
+                            DetailEvent.Failed -> messages.show(UiMessage.Failed())
                             // Se vuelve a la lista: aquí el Snackbar taparía "Editar" y "Eliminar".
                             is DetailEvent.Postponed -> {
                                 messages.show(
