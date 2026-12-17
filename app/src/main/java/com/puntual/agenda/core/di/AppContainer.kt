@@ -11,6 +11,8 @@ import com.puntual.agenda.reminders.service.AlarmReminderScheduler
 import com.puntual.agenda.reminders.service.ReminderAppointmentSource
 import com.puntual.agenda.reminders.service.ReminderNotifier
 import com.puntual.agenda.reminders.service.ReminderScheduler
+import com.puntual.agenda.settings.service.AndroidPermissionsStatusService
+import com.puntual.agenda.settings.service.PermissionsStatusService
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -42,6 +44,10 @@ class AppContainer(context: Context) {
 
     val reminderAppointmentSource: ReminderAppointmentSource by lazy {
         AppointmentReminderSource(appointmentRepository)
+    }
+
+    val permissionsStatusService: PermissionsStatusService by lazy {
+        AndroidPermissionsStatusService(appContext)
     }
 
     val appointmentService: AppointmentService by lazy {
