@@ -6,4 +6,4 @@
 - [x] Fase 4: Pantallas y controladores
 - [x] Fase 5: Notificaciones
 - [x] Fase 6: Pulido, accesibilidad y calidad
-- [ ] Fase 7: CI/CD, documentación y APK
+- [x] Fase 7: CI/CD, documentación y APK

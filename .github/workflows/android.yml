@@ -37,9 +37,9 @@ jobs:
       - name: Dar permiso de ejecución a gradlew
         run: chmod +x gradlew
 
-      # lintDebug se añade en la Fase 6, cuando el proyecto ya lo pase sin errores.
-      - name: Pruebas y compilación
-        run: ./gradlew testDebugUnitTest assembleDebug
+      # Pruebas, revisión de calidad (lint) y APK, igual que en tu computadora.
+      - name: Pruebas, lint y compilación
+        run: ./gradlew testDebugUnitTest lintDebug assembleDebug
 
       - name: Subir el APK
         uses: actions/upload-artifact@v7
