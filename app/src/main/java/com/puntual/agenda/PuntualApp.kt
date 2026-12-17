@@ -11,5 +11,7 @@ class PuntualApp : Application() {
     override fun onCreate() {
         super.onCreate()
         container = AppContainer(this)
+        // El canal debe existir antes de mostrar cualquier aviso.
+        container.reminderNotifier.ensureChannel()
     }
 }
