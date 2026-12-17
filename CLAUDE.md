@@ -41,6 +41,13 @@ Dependencias: `ui -> controller -> service -> repository -> DAO`.
 ## Verificación (antes de dar una fase por terminada)
 ```
 .\gradlew.bat testDebugUnitTest
+.\gradlew.bat lintDebug
 .\gradlew.bat assembleDebug
-.\gradlew.bat lintDebug   # desde la Fase 6
 ```
+
+## Estado y CI
+- Fases 1 a 7 completas (ver `docs/PROGRESO.md`). `README.md` explica compilar, instalar y permisos.
+- `.github/workflows/android.yml` (PR a `main` y push a `main`): JDK 25 Temurin (lo pide
+  `gradle/gradle-daemon-jvm.properties`), corre las 3 tareas y sube el APK `puntual-debug-apk`.
+- Respaldo de Android: solo la base de datos (`backup_rules.xml`, `data_extraction_rules.xml`);
+  las preferencias no, porque guardan si ya se pidió el permiso de notificaciones.
