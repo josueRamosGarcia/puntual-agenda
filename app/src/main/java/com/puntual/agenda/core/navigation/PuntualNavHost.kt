@@ -77,6 +77,9 @@ private fun NavBackStackEntry.ifResumed(block: () -> Unit) {
     if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) block()
 }
 
+private const val SAVED_MESSAGE_MILLIS = 2_000L
+private const val UNDO_MESSAGE_MILLIS = 5_000L
+
 /** Muestra en el Snackbar el mensaje pendiente y atiende el botón "Deshacer". */
 @Composable
 private fun MessageEffect(messages: MessagesViewModel, hostState: SnackbarHostState) {
@@ -94,13 +97,11 @@ private fun MessageEffect(messages: MessagesViewModel, hostState: SnackbarHostSt
     val canUndo = message is UiMessage.MarkedDone || message is UiMessage.Postponed
     val undoLabel = if (canUndo) stringResource(R.string.action_undo) else null
     LaunchedEffect(message) {
-        val result = if (message is UiMessage.Saved) {
-            // "Cita guardada" no pide nada: se quita solo a los 2 segundos.
-            withTimeoutOrNull(2_000) {
-                hostState.showSnackbar(text, duration = SnackbarDuration.Indefinite)
-            }
-        } else {
-            hostState.showSnackbar(text, undoLabel, duration = SnackbarDuration.Long)
+        // "Cita guardada" no pide nada y se quita a los 2 segundos; los demás mensajes
+        // (con "Deshacer" o sin él) duran 5 segundos, en vez de los ~10 de SnackbarDuration.Long.
+        val seconds = if (message is UiMessage.Saved) SAVED_MESSAGE_MILLIS else UNDO_MESSAGE_MILLIS
+        val result = withTimeoutOrNull(seconds) {
+            hostState.showSnackbar(text, undoLabel, duration = SnackbarDuration.Indefinite)
         }
         if (result == SnackbarResult.ActionPerformed) messages.undo(message)
         messages.dismiss(message)
