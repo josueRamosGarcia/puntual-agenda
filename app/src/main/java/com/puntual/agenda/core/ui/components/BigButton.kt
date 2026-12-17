@@ -20,6 +20,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -39,6 +40,7 @@ fun BigButton(
     modifier: Modifier = Modifier,
     style: BigButtonStyle = BigButtonStyle.PRIMARY,
     enabled: Boolean = true,
+    shape: Shape = ButtonDefaults.shape,
 ) {
     val sizedModifier = modifier.heightIn(min = 56.dp)
     val padding = PaddingValues(horizontal = 20.dp, vertical = 12.dp)
@@ -54,6 +56,7 @@ fun BigButton(
             onClick = onClick,
             modifier = sizedModifier,
             enabled = enabled,
+            shape = shape,
             contentPadding = padding,
         ) { content() }
 
@@ -61,6 +64,7 @@ fun BigButton(
             onClick = onClick,
             modifier = sizedModifier,
             enabled = enabled,
+            shape = shape,
             contentPadding = padding,
             colors = if (style == BigButtonStyle.DANGER) {
                 ButtonDefaults.buttonColors(

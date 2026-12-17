@@ -13,13 +13,24 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
@@ -29,13 +40,23 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.puntual.agenda.PuntualApp
 import com.puntual.agenda.R
+import com.puntual.agenda.appointments.controller.DetailEvent
+import com.puntual.agenda.appointments.controller.MessagesViewModel
+import com.puntual.agenda.appointments.controller.UiMessage
+import com.puntual.agenda.appointments.controller.appointmentViewModelFactory
 import com.puntual.agenda.appointments.ui.AppointmentDetailScreen
+import com.puntual.agenda.appointments.ui.AppointmentFormScreen
 import com.puntual.agenda.appointments.ui.AppointmentListScreen
 import com.puntual.agenda.appointments.ui.DoneAppointmentsScreen
-import com.puntual.agenda.appointments.ui.EditAppointmentScreen
-import com.puntual.agenda.appointments.ui.NewAppointmentScreen
+import com.puntual.agenda.appointments.ui.NewAppointmentButton
+import com.puntual.agenda.core.ui.components.MessageSnackbar
+import com.puntual.agenda.core.util.DateFormats
 import com.puntual.agenda.settings.ui.SettingsScreen
+import kotlinx.coroutines.withTimeoutOrNull
+import java.time.LocalDate
+import java.time.ZoneId
 
 private enum class Tab(val route: String, @param:StringRes val label: Int, val icon: ImageVector) {
     APPOINTMENTS(Routes.APPOINTMENTS, R.string.tab_appointments, Icons.Filled.DateRange),
@@ -43,15 +64,73 @@ private enum class Tab(val route: String, @param:StringRes val label: Int, val i
     SETTINGS(Routes.SETTINGS, R.string.tab_settings, Icons.Filled.Settings),
 }
 
+/**
+ * Ejecuta [block] solo si la pantalla está activa. Así un doble toque
+ * no abre dos pantallas ni vuelve atrás dos veces.
+ */
+private fun NavBackStackEntry.ifResumed(block: () -> Unit) {
+    if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) block()
+}
+
+/** Muestra en el Snackbar el mensaje pendiente y atiende el botón "Deshacer". */
+@Composable
+private fun MessageEffect(messages: MessagesViewModel, hostState: SnackbarHostState) {
+    val message = messages.message.collectAsStateWithLifecycle().value ?: return
+    val text = when (message) {
+        is UiMessage.Saved -> stringResource(R.string.message_saved)
+        is UiMessage.Deleted -> stringResource(R.string.message_deleted)
+        is UiMessage.Reopened -> stringResource(R.string.message_reopened)
+        is UiMessage.MarkedDone -> stringResource(R.string.message_marked_done)
+        is UiMessage.Postponed -> {
+            val date = DateFormats.toLocal(message.newStartAtMillis, ZoneId.systemDefault()).toLocalDate()
+            stringResource(R.string.message_postponed, DateFormats.date(date, LocalDate.now()))
+        }
+    }
+    val canUndo = message is UiMessage.MarkedDone || message is UiMessage.Postponed
+    val undoLabel = if (canUndo) stringResource(R.string.action_undo) else null
+    LaunchedEffect(message) {
+        val result = if (message is UiMessage.Saved) {
+            // "Cita guardada" no pide nada: se quita solo a los 2 segundos.
+            withTimeoutOrNull(2_000) {
+                hostState.showSnackbar(text, duration = SnackbarDuration.Indefinite)
+            }
+        } else {
+            hostState.showSnackbar(text, undoLabel, duration = SnackbarDuration.Long)
+        }
+        if (result == SnackbarResult.ActionPerformed) messages.undo(message)
+        messages.dismiss(message)
+    }
+}
+
 /** Contiene todas las pantallas y la barra inferior con las 3 pestañas. */
 @Composable
 fun PuntualNavHost(navController: NavHostController = rememberNavController()) {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val destination = backStackEntry?.destination
+    val context = LocalContext.current
+    val factory = remember {
+        appointmentViewModelFactory((context.applicationContext as PuntualApp).container)
+    }
+    // Vive con la Activity, por eso se crea aquí y no dentro de una pantalla.
+    val messages: MessagesViewModel = viewModel(factory = factory)
+    val snackbarHostState = remember { SnackbarHostState() }
+    MessageEffect(messages, snackbarHostState)
+
+    fun openDetail(from: NavBackStackEntry, id: Int) =
+        from.ifResumed { navController.navigate(Routes.appointmentDetail(id)) }
     // La barra inferior solo se muestra en las pantallas principales.
     val showBottomBar = destination == null || Tab.entries.any { it.route == destination.route }
 
     Scaffold(
+        snackbarHost = { SnackbarHost(snackbarHostState) { MessageSnackbar(it) } },
+        floatingActionButton = {
+            val entry = backStackEntry
+            if (entry != null && destination?.route == Routes.APPOINTMENTS) {
+                NewAppointmentButton {
+                    entry.ifResumed { navController.navigate(Routes.NEW_APPOINTMENT) }
+                }
+            }
+        },
         bottomBar = {
             if (showBottomBar) {
                 NavigationBar {
@@ -86,12 +165,68 @@ fun PuntualNavHost(navController: NavHostController = rememberNavController()) {
                 .padding(innerPadding)
                 .consumeWindowInsets(innerPadding),
         ) {
-            composable(Routes.APPOINTMENTS) { AppointmentListScreen() }
-            composable(Routes.DONE) { DoneAppointmentsScreen() }
+            composable(Routes.APPOINTMENTS) { entry ->
+                AppointmentListScreen(viewModel(factory = factory), onOpen = { openDetail(entry, it) })
+            }
+            composable(Routes.DONE) { entry ->
+                DoneAppointmentsScreen(
+                    viewModel(factory = factory),
+                    onOpen = { openDetail(entry, it) },
+                    onReopen = messages::reopen,
+                )
+            }
             composable(Routes.SETTINGS) { SettingsScreen() }
-            composable(Routes.NEW_APPOINTMENT) { NewAppointmentScreen() }
-            composable(Routes.APPOINTMENT_DETAIL, arguments = idArgument) { AppointmentDetailScreen() }
-            composable(Routes.EDIT_APPOINTMENT, arguments = idArgument) { EditAppointmentScreen() }
+
+            // Al guardar se vuelve a la lista de la que se venía (Hechas o Citas).
+            val onSaved: () -> Unit = {
+                messages.show(UiMessage.Saved())
+                if (!navController.popBackStack(Routes.DONE, inclusive = false)) {
+                    navController.popBackStack(Routes.APPOINTMENTS, inclusive = false)
+                }
+            }
+            composable(Routes.NEW_APPOINTMENT) { entry ->
+                AppointmentFormScreen(
+                    viewModel(factory = factory),
+                    onBack = { entry.ifResumed { navController.popBackStack() } },
+                    onSaved = onSaved,
+                )
+            }
+            composable(Routes.EDIT_APPOINTMENT, arguments = idArgument) { entry ->
+                AppointmentFormScreen(
+                    viewModel(factory = factory),
+                    onBack = { entry.ifResumed { navController.popBackStack() } },
+                    onSaved = onSaved,
+                )
+            }
+            composable(Routes.APPOINTMENT_DETAIL, arguments = idArgument) { entry ->
+                val id = checkNotNull(entry.arguments).getInt(Routes.ARG_ID)
+                AppointmentDetailScreen(
+                    viewModel(factory = factory),
+                    onBack = { entry.ifResumed { navController.popBackStack() } },
+                    onEdit = { entry.ifResumed { navController.navigate(Routes.editAppointment(id)) } },
+                    onEvent = { event ->
+                        val close = { navController.popBackStack(entry.destination.id, inclusive = true) }
+                        when (event) {
+                            DetailEvent.MarkedDone -> {
+                                messages.show(UiMessage.MarkedDone(id))
+                                close()
+                            }
+                            DetailEvent.Deleted -> {
+                                messages.show(UiMessage.Deleted())
+                                close()
+                            }
+                            DetailEvent.Reopened -> messages.show(UiMessage.Reopened())
+                            // Se vuelve a la lista: aquí el Snackbar taparía "Editar" y "Eliminar".
+                            is DetailEvent.Postponed -> {
+                                messages.show(
+                                    UiMessage.Postponed(id, event.previousStartAtMillis, event.newStartAtMillis),
+                                )
+                                close()
+                            }
+                        }
+                    },
+                )
+            }
         }
     }
 }
