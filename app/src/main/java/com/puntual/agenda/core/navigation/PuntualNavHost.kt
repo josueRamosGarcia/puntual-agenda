@@ -104,7 +104,11 @@ private fun MessageEffect(messages: MessagesViewModel, hostState: SnackbarHostSt
 
 /** Contiene todas las pantallas y la barra inferior con las 3 pestañas. */
 @Composable
-fun PuntualNavHost(navController: NavHostController = rememberNavController()) {
+fun PuntualNavHost(
+    appointmentToOpen: Int? = null,
+    onAppointmentOpened: () -> Unit = {},
+    navController: NavHostController = rememberNavController(),
+) {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val destination = backStackEntry?.destination
     val context = LocalContext.current
@@ -115,6 +119,19 @@ fun PuntualNavHost(navController: NavHostController = rememberNavController()) {
     val messages: MessagesViewModel = viewModel(factory = factory)
     val snackbarHostState = remember { SnackbarHostState() }
     MessageEffect(messages, snackbarHostState)
+
+    // Al tocar una notificación se abre el detalle de esa cita. Se espera a que la
+    // navegación esté lista (backStackEntry != null) para no navegar demasiado pronto.
+    val navigationReady = backStackEntry != null
+    LaunchedEffect(appointmentToOpen, navigationReady) {
+        val id = appointmentToOpen
+        if (id == null || !navigationReady) return@LaunchedEffect
+        val current = navController.currentBackStackEntry
+        val alreadyThere = current?.destination?.route == Routes.APPOINTMENT_DETAIL &&
+            current.arguments?.getInt(Routes.ARG_ID) == id
+        if (!alreadyThere) navController.navigate(Routes.appointmentDetail(id))
+        onAppointmentOpened()
+    }
 
     fun openDetail(from: NavBackStackEntry, id: Int) =
         from.ifResumed { navController.navigate(Routes.appointmentDetail(id)) }
