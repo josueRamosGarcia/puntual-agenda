@@ -1,5 +1,6 @@
 package com.puntual.agenda.reminders.receiver
 
+import android.annotation.SuppressLint
 import android.app.AlarmManager
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -20,6 +21,8 @@ class BootReceiver : BroadcastReceiver() {
     }
 
     private companion object {
+        // En Android 10 y 11 esa acción (API 31) nunca llega; el texto se copia al compilar y no falla.
+        @SuppressLint("InlinedApi")
         val ACTIONS = setOf(
             Intent.ACTION_BOOT_COMPLETED,
             Intent.ACTION_MY_PACKAGE_REPLACED,

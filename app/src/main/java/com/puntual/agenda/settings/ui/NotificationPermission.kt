@@ -1,6 +1,7 @@
 package com.puntual.agenda.settings.ui
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.os.Build
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -25,6 +26,8 @@ import com.puntual.agenda.settings.service.notificationStep
  * Devuelve la acción de "Activar notificaciones": pide el permiso con el diálogo del
  * sistema o, si Android ya no lo muestra, abre los ajustes de notificaciones de la app.
  */
+// El permiso solo existe desde Android 13; antes, notificationStep manda a los ajustes y no lo pide.
+@SuppressLint("InlinedApi")
 @Composable
 fun rememberEnableNotifications(viewModel: SettingsViewModel): () -> Unit {
     val context = LocalContext.current

@@ -1,5 +1,6 @@
 package com.puntual.agenda.settings.ui
 
+import android.annotation.SuppressLint
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -13,7 +14,8 @@ internal fun Context.openNotificationSettings() {
     startOrElse(intent, ::openAppDetails)
 }
 
-/** Android 12 y 12L: pantalla "Alarmas y recordatorios" de Puntual. */
+/** Android 12 y 12L: pantalla "Alarmas y recordatorios" de Puntual. Solo se llama en esas versiones. */
+@SuppressLint("InlinedApi")
 internal fun Context.openExactAlarmSettings() {
     val intent = Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, "package:$packageName".toUri())
     startOrElse(intent, ::openAppDetails)
