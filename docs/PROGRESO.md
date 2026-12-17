@@ -5,5 +5,5 @@
 - [x] Fase 3: Servicios de negocio y planificador de recordatorios
 - [x] Fase 4: Pantallas y controladores
 - [x] Fase 5: Notificaciones
-- [ ] Fase 6: Pulido, accesibilidad y calidad
+- [x] Fase 6: Pulido, accesibilidad y calidad
 - [ ] Fase 7: CI/CD, documentación y APK
