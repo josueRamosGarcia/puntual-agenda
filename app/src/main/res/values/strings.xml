@@ -136,6 +136,9 @@
     <string name="settings_battery_status_off">Con ahorro de batería</string>
     <string name="settings_battery_help">En algunos teléfonos conviene permitir que Puntual funcione sin restricciones de batería.</string>
     <string name="settings_battery_action">Abrir ajustes de batería</string>
+    <string name="settings_closed_title">Avisos con la app cerrada</string>
+    <string name="settings_closed_help">En algunos teléfonos (Xiaomi, POCO, Redmi), al quitar Puntual de las aplicaciones recientes se borran los avisos. Para evitarlo:\n1. Toca «Abrir ajustes de Puntual».\n2. Activa «Inicio automático».\n3. En «Ahorro de batería» elige «Sin restricciones».\n4. En las aplicaciones recientes, bloquea Puntual con el candado.</string>
+    <string name="settings_closed_action">Abrir ajustes de Puntual</string>
     <string name="settings_test_title">Probar avisos</string>
     <string name="settings_test_help">Muestra un aviso ahora mismo para que compruebes el sonido y que se vea bien.</string>
     <string name="settings_test_action">Probar notificación ahora</string>

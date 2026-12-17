@@ -59,6 +59,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, onEnableNotifications: () -> Un
             }
         },
         onOpenBatterySettings = { context.openBatterySettings() },
+        onOpenAppSettings = { context.openAppDetails() },
         onTestNotification = viewModel::sendTest,
     )
 }
@@ -69,6 +70,7 @@ private fun SettingsContent(
     onEnableNotifications: () -> Unit,
     onEnableExactAlarms: () -> Unit,
     onOpenBatterySettings: () -> Unit,
+    onOpenAppSettings: () -> Unit,
     onTestNotification: () -> Unit,
 ) {
     val status = state.status
@@ -121,6 +123,15 @@ private fun SettingsContent(
                 actionText = stringResource(R.string.settings_battery_action),
                 actionIcon = Icons.Filled.Settings,
                 onAction = onOpenBatterySettings,
+                actionStyle = BigButtonStyle.SECONDARY,
+            )
+            SettingCard(
+                title = stringResource(R.string.settings_closed_title),
+                ok = null,
+                help = stringResource(R.string.settings_closed_help),
+                actionText = stringResource(R.string.settings_closed_action),
+                actionIcon = Icons.Filled.Settings,
+                onAction = onOpenAppSettings,
                 actionStyle = BigButtonStyle.SECONDARY,
             )
             SettingCard(
@@ -227,11 +238,11 @@ private fun previewState(
 @Preview(showBackground = true, heightDp = 1500)
 @Composable
 private fun SettingsAllGoodPreview() {
-    PuntualTheme { SettingsContent(previewState(true, true, TestResult.SHOWN), {}, {}, {}, {}) }
+    PuntualTheme { SettingsContent(previewState(true, true, TestResult.SHOWN), {}, {}, {}, {}, {}) }
 }
 
 @Preview(showBackground = true, heightDp = 1500)
 @Composable
 private fun SettingsWithProblemsPreview() {
-    PuntualTheme { SettingsContent(previewState(false, false, TestResult.BLOCKED), {}, {}, {}, {}) }
+    PuntualTheme { SettingsContent(previewState(false, false, TestResult.BLOCKED), {}, {}, {}, {}, {}) }
 }
