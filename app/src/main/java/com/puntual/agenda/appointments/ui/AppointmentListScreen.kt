@@ -42,11 +42,14 @@ import com.puntual.agenda.appointments.entity.Appointment
 import com.puntual.agenda.core.ui.components.EmptyState
 import com.puntual.agenda.core.ui.components.ErrorState
 import com.puntual.agenda.core.ui.components.LoadingState
+import com.puntual.agenda.core.ui.components.GroupHeader
 import com.puntual.agenda.core.ui.components.ScreenHeader
-import com.puntual.agenda.core.ui.components.SectionHeader
 import com.puntual.agenda.core.ui.theme.PuntualTheme
 import com.puntual.agenda.core.util.DateFormats
 import java.time.LocalDate
+
+/** Espacio extra que separa un día del anterior (se suma a los 12 dp normales entre elementos). */
+private val GROUP_GAP = 20.dp
 
 @Composable
 fun AppointmentListScreen(
@@ -129,19 +132,26 @@ private fun AppointmentListContent(
                             )
                         }
                     }
-                    if (state.grouped.overdue.isNotEmpty()) {
+                    // Cada título lleva espacio extra arriba (separa del grupo anterior) y poco abajo
+                    // (lo pega a sus citas). Solo el primero de la lista no lo necesita.
+                    val hasOverdue = state.grouped.overdue.isNotEmpty()
+                    if (hasOverdue) {
                         item(key = "overdue") {
-                            SectionHeader(
+                            GroupHeader(
                                 stringResource(R.string.section_overdue),
-                                color = MaterialTheme.colorScheme.error,
+                                overdue = true,
+                                topGap = if (notificationsOff) GROUP_GAP else 0.dp,
                             )
                         }
                         items(state.grouped.overdue, key = { it.id }) {
                             AppointmentCard(it, overdue = true, onClick = { onOpen(it.id) })
                         }
                     }
-                    state.grouped.days.forEach { group ->
-                        item(key = "day-${group.date}") { SectionHeader(dayTitle(group)) }
+                    state.grouped.days.forEachIndexed { index, group ->
+                        val isFirstOfList = index == 0 && !hasOverdue && !notificationsOff
+                        item(key = "day-${group.date}") {
+                            GroupHeader(dayTitle(group), topGap = if (isFirstOfList) 0.dp else GROUP_GAP)
+                        }
                         items(group.appointments, key = { it.id }) {
                             AppointmentCard(it, overdue = false, onClick = { onOpen(it.id) })
                         }
@@ -210,7 +220,14 @@ private fun AppointmentListPreview() {
                 loading = false,
                 grouped = GroupedAppointments(
                     overdue = listOf(sample(1, now - 7_200_000)),
-                    days = listOf(DayGroup(LocalDate.now(), DayKind.TODAY, listOf(sample(2, now + 7_200_000)))),
+                    days = listOf(
+                        DayGroup(LocalDate.now(), DayKind.TODAY, listOf(sample(2, now + 7_200_000))),
+                        DayGroup(
+                            LocalDate.now().plusDays(1),
+                            DayKind.TOMORROW,
+                            listOf(sample(3, now + 90_000_000), sample(4, now + 93_600_000)),
+                        ),
+                    ),
                 ),
                 hasAppointments = true,
             ),
